@@ -57,9 +57,9 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.github.TechFortress</groupId>
+            <groupId>com.github.GriefPrevention</groupId>
             <artifactId>GriefPrevention</artifactId>
-            <version>17.0.0</version>
+            <version>16.18.8</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

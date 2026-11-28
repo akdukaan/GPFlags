@@ -31,7 +31,7 @@ public class CommandBuyContainerTrust implements CommandExecutor {
         Collection<Flag> flags = GPFlags.getInstance().getFlagManager().getFlags(claim.getID().toString());
         for (Flag flag : flags) {
             if (flag.getFlagDefinition().getName().equalsIgnoreCase("BuyContainerTrust")) {
-                if (claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Inventory  ||
+                if (claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Container  ||
                         claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Build ||
                         player.getUniqueId().equals(claim.getOwnerID())) {
                     MessagingUtil.sendMessage(sender, TextMode.Err, Messages.AlreadyHaveTrust);
@@ -55,7 +55,7 @@ public class CommandBuyContainerTrust implements CommandExecutor {
                 if (claim.getOwnerID() != null) {
                     VaultHook.giveMoney(claim.getOwnerID(), cost);
                 }
-                claim.setPermission(player.getUniqueId().toString(), ClaimPermission.Inventory);
+                claim.setPermission(player.getUniqueId().toString(), ClaimPermission.Container);
                 GriefPrevention.instance.dataStore.saveClaim(claim);
                 MessagingUtil.sendMessage(sender, TextMode.Info, Messages.BoughtTrust, flag.parameters);
                 return true;

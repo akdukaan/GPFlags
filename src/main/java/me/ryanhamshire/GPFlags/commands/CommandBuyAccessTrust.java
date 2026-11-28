@@ -33,7 +33,7 @@ public class CommandBuyAccessTrust implements CommandExecutor {
             if (flag.getFlagDefinition().getName().equalsIgnoreCase("BuyAccessTrust")) {
                 if (claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Access ||
                         claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Build ||
-                        claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Inventory ||
+                        claim.getPermission(player.getUniqueId().toString()) == ClaimPermission.Container ||
                         player.getUniqueId().equals(claim.getOwnerID())
                 ) {
                     MessagingUtil.sendMessage(sender, TextMode.Err, Messages.AlreadyHaveTrust);
