@@ -66,7 +66,7 @@ public class FlagDef_BuyAccessTrust extends PlayerMovementFlagDefinition {
 
         if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Access) return;
         if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Build) return;
-        if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Inventory) return;
+        if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Container) return;
         if (player.getUniqueId().equals(claimTo.getOwnerID())) return;
         MessagingUtil.sendMessage(player, TextMode.Info, Messages.AccessTrustPrice, flagTo.parameters);
     }

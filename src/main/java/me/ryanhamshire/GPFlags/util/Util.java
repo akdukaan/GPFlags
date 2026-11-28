@@ -32,54 +32,34 @@ public class Util {
         if (claim == null) return true;
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
         if (playerData.ignoreClaims) return true;
-        try {
-            return claim.checkPermission(player, ClaimPermission.Access, null) == null;
-        } catch (NoSuchMethodError e) {
-            return claim.allowAccess(player) == null;
-        }
+        return claim.checkPermission(player, ClaimPermission.Access, null) == null;
     }
 
 
     public static boolean canInventory(Claim claim, Player player) {
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
         if (playerData.ignoreClaims) return true;
-        try {
-            return claim.checkPermission(player, ClaimPermission.Inventory, null) == null;
-        } catch (NoSuchFieldError | NoSuchMethodError e) {
-            return claim.allowContainers(player) == null;
-        }
+        return claim.checkPermission(player, ClaimPermission.Container, null) == null;
     }
 
     public static boolean canBuild(Claim claim, Player player) {
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
         if (playerData.ignoreClaims) return true;
-        try {
-            return claim.checkPermission(player, ClaimPermission.Build, null) == null;
-        } catch (NoSuchFieldError | NoSuchMethodError e) {
-            return claim.allowBuild(player, Material.STONE) == null;
-        }
+        return claim.checkPermission(player, ClaimPermission.Build, null) == null;
     }
 
     public static boolean canManage(Claim claim, Player player) {
         if (claim == null) return false;
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
         if (playerData.ignoreClaims) return true;
-        try {
-            return claim.checkPermission(player, ClaimPermission.Manage, null) == null;
-        } catch (NoSuchFieldError | NoSuchMethodError e) {
-            return claim.allowGrantPermission(player) == null;
-        }
+        return claim.checkPermission(player, ClaimPermission.Manage, null) == null;
     }
 
     public static boolean canEdit(Player player, Claim claim) {
         if (claim == null) return false;
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
         if (playerData.ignoreClaims) return true;
-        try {
-            return claim.checkPermission(player, ClaimPermission.Edit, null) == null;
-        } catch (NoSuchFieldError | NoSuchMethodError e) {
-            return claim.allowEdit(player) == null;
-        }
+        return claim.checkPermission(player, ClaimPermission.Edit, null) == null;
     }
 
     public static boolean canConfigureClaimFlags(Player player, Claim claim, FlagDefinition def) {

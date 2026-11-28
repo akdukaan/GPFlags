@@ -10,7 +10,7 @@ import me.ryanhamshire.GPFlags.util.Util;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.ryanhamshire.GriefPrevention.PlayerData;
-import me.ryanhamshire.GriefPrevention.events.PreventBlockBreakEvent;
+import me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -62,8 +62,10 @@ public class FlagDef_SpleefArena extends FlagDefinition {
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
-    public void onPreventBlockBreak(PreventBlockBreakEvent event) {
-        Block block = event.getInnerEvent().getBlock();
+    public void onClaimPermissionCheck(ClaimPermissionCheckEvent event) {
+        if (!(event.getTriggeringEvent() instanceof BlockBreakEvent)) return;
+        if (event.getDenialReason() == null) return;
+        Block block = ((BlockBreakEvent) event.getTriggeringEvent()).getBlock();
         Location location = block.getLocation();
 
         Flag flag = this.getFlagInstanceAtLocation(location, null);
@@ -71,7 +73,7 @@ public class FlagDef_SpleefArena extends FlagDefinition {
 
         SpleefData data = new SpleefData(flag.getParametersArray());
         if (data.isActionable(block)) {
-            event.setCancelled(true);  //break the block
+            event.setDenialReason(null);  //allow breaking the block
         }
     }
 

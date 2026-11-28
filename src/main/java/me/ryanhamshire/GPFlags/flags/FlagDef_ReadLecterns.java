@@ -52,7 +52,7 @@ public class FlagDef_ReadLecterns extends FlagDefinition {
         if (claim == null) return;
         if (player.getUniqueId().equals(claim.getOwnerID())) return;
         // Dont pass in the event so we dont infinite loop
-        if (claim.checkPermission(player, ClaimPermission.Inventory, null) == null) return;
+        if (claim.checkPermission(player, ClaimPermission.Container, null) == null) return;
 
         Lectern lectern = (Lectern) state;
         ItemStack book = lectern.getInventory().getItem(0);

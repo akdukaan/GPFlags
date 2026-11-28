@@ -64,7 +64,7 @@ public class FlagDef_BuyContainerTrust extends PlayerMovementFlagDefinition {
     public void onChangeClaim(Player player, Location lastLocation, Location to, Claim claimFrom, Claim claimTo, @Nullable Flag flagFrom, @Nullable Flag flagTo) {
         if (flagTo == null) return;
 
-        if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Inventory) return;
+        if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Container) return;
         if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Build) return;
         if (player.getUniqueId().equals(claimTo.getOwnerID())) return;
         MessagingUtil.sendMessage(player, TextMode.Info, Messages.ContainerTrustPrice, flagTo.parameters);

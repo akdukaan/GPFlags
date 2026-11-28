@@ -44,12 +44,7 @@ public class GPFlags extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(new EntityMoveListener(), this);
         } catch (ClassNotFoundException ignored) {}
 
-        try {
-            Class.forName("me.ryanhamshire.GriefPrevention.events.ClaimResizeEvent");
-            Bukkit.getPluginManager().registerEvents(new ClaimResizeListener(), this);
-        } catch (ClassNotFoundException e) {
-            Bukkit.getPluginManager().registerEvents(new ClaimModifiedListener(), this);
-        }
+        Bukkit.getPluginManager().registerEvents(new ClaimResizeListener(), this);
         Bukkit.getPluginManager().registerEvents(new ClaimCreatedListener(), this);
         Bukkit.getPluginManager().registerEvents(new ClaimTransferListener(), this);
         Bukkit.getPluginManager().registerEvents(new FlightManager(), this);
