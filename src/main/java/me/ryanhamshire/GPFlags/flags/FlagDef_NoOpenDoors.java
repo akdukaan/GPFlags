@@ -44,7 +44,7 @@ public class FlagDef_NoOpenDoors extends FlagDefinition {
 
                 String[] params = null;
                 if (!flag.parameters.isEmpty()) {
-                    params = flag.parameters.split(",");
+                    params = flag.parameters.split("\\s*,\\s*");
                 }
 
                 if (!Util.canAccess(claim, player)) {

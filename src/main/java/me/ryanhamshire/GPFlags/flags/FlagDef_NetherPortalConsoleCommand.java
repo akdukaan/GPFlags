@@ -33,7 +33,7 @@ public class FlagDef_NetherPortalConsoleCommand extends FlagDefinition {
         if (flag == null) return;
 
         event.setCancelled(true);
-        String[] commandLines = flag.parameters.replace("%name%", player.getName()).replace("%uuid%", player.getUniqueId().toString()).split(";");
+        String[] commandLines = flag.parameters.replace("%name%", player.getName()).replace("%uuid%", player.getUniqueId().toString()).split("\\s*;\\s*");
         for (String commandLine : commandLines) {
             Bukkit.getServer().dispatchCommand(Bukkit.getServer().getConsoleSender(), commandLine);
         }

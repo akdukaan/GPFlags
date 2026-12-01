@@ -110,7 +110,7 @@ public class FlagDef_NoMobSpawnsType extends FlagDefinition {
     }
 
     private boolean isNotAllowed(EntityType type, Flag flag) {
-        for (String t : flag.parameters.split(";")) {
+        for (String t : flag.parameters.split("\\s*;\\s*")) {
             if (t.equalsIgnoreCase(type.toString())) return true;
         }
         return false;
