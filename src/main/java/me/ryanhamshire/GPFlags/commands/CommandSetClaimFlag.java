@@ -102,7 +102,7 @@ public class CommandSetClaimFlag implements TabExecutor {
         // Check permissions for mob type
         if (flagName.equalsIgnoreCase("NoMobSpawnsType")) {
             if (params.length == 0) return false;
-            for (String type : params[0].split(";")) {
+            for (String type : String.join(" ", params).trim().split("\\s*;\\s*")) {
                 if (!player.hasPermission("gpflags.flag.nomobspawnstype." + type)) {
                     MessagingUtil.sendMessage(player, TextMode.Err, Messages.MobTypePerm, type);
                     return true;
