@@ -19,6 +19,7 @@ import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.Bukkit;
@@ -69,11 +70,17 @@ public class CommandClaimFlagsDialog implements TabExecutor {
 
     private void menu(Player player, long claimId, int requestedPage, String query) {
         Claim claim = currentClaim(player);
+        // Flags set on this claim (enabled or disabled) come first, then the rest, each alphabetically.
+        Set<String> setFlags = GPFlags.getInstance().getFlagManager().getFlags(Long.toString(claimId)).stream()
+                .map(flag -> flag.getFlagDefinition().getName().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
         List<FlagDefinition> flags = GPFlags.getInstance().getFlagManager().getFlagDefinitions().stream()
                 .filter(def -> def.getFlagType().contains(FlagDefinition.FlagType.CLAIM)
                         && player.hasPermission("gpflags.flag." + def.getName())
                         && Util.canConfigureClaimFlags(player, claim, def))
-                .sorted(Comparator.comparing(FlagDefinition::getName)).collect(Collectors.toList());
+                .sorted(Comparator.comparing((FlagDefinition def) -> !setFlags.contains(def.getName().toLowerCase(Locale.ROOT)))
+                        .thenComparing(FlagDefinition::getName))
+                .collect(Collectors.toList());
         if (flags.isEmpty()) {
             MessagingUtil.sendMessage(player, TextMode.Err, Messages.NotYourClaim);
             return;
@@ -92,10 +99,10 @@ public class CommandClaimFlagsDialog implements TabExecutor {
         buttons.add(button(player, claimId, iconLabel("Clear search", "item/barrier"), "Show all available flags.", view -> menu(player, claimId, 0, "")));
         for (FlagDefinition def : flags.subList(page * PAGE_SIZE, Math.min(flags.size(), (page + 1) * PAGE_SIZE))) {
             Flag flag = localFlag(claimId, def);
-            String state = flag == null ? "Inherited / unset" : flag.getSet() ? "Set" : "Disabled";
             Component label = statusSprite(flag).append(Component.text(" " + def.getName()));
-            buttons.add(button(player, claimId, label, state + ". " + FlagDescriptions.get(def.getName())
-                            + (def.getParameterType() == FlagParameterType.BOOLEAN ? " Click to cycle: on -> off -> unset -> on." : " Click to edit."),
+            Component lore = tooltip(FlagDescriptions.get(def.getName()))
+                    .append(Component.newline()).append(Component.newline()).append(statusText(flag));
+            buttons.add(button(player, claimId, label, lore,
                     view -> {
                         if (def.getParameterType() == FlagParameterType.BOOLEAN) {
                             toggle(player, claimId, def);
@@ -208,7 +215,11 @@ public class CommandClaimFlagsDialog implements TabExecutor {
     }
 
     private ActionButton button(Player player, long claimId, Component label, String lore, Consumer<DialogResponseView> action) {
-        return ActionButton.create(label, lore == null ? null : tooltip(lore), 150, DialogAction.customClick((view, audience) -> {
+        return button(player, claimId, label, lore == null ? null : tooltip(lore), action);
+    }
+
+    private ActionButton button(Player player, long claimId, Component label, Component lore, Consumer<DialogResponseView> action) {
+        return ActionButton.create(label, lore, 150, DialogAction.customClick((view, audience) -> {
             if (!player.equals(audience)) return;
             Bukkit.getScheduler().runTask(GPFlags.getInstance(), () -> {
                 if (!player.isOnline()) return;
@@ -228,6 +239,11 @@ public class CommandClaimFlagsDialog implements TabExecutor {
         return itemSprite(item);
     }
 
+    private static Component statusText(Flag flag) {
+        if (flag == null) return Component.text("Unset", NamedTextColor.GRAY);
+        return flag.getSet() ? Component.text("Enabled", NamedTextColor.GREEN) : Component.text("Disabled", NamedTextColor.RED);
+    }
+
     private static Component iconLabel(String label, String sprite) {
         Component icon = sprite.startsWith("item/") ? itemSprite(sprite.substring(5))
                 : Component.object(ObjectContents.sprite(Key.key("minecraft:gui"), Key.key("minecraft:" + sprite)));
@@ -245,24 +261,9 @@ public class CommandClaimFlagsDialog implements TabExecutor {
                 Key.key("minecraft:item/" + item)));
     }
 
-    /** Dialog tooltips do not wrap automatically. Keep long descriptions readable on screen. */
+    /** The client wraps tooltips to its own width, so no manual line breaks are needed. */
     private static Component tooltip(String description) {
-        StringBuilder wrapped = new StringBuilder();
-        int width = 0;
-        for (String word : description.split(" +")) {
-            if (width > 0) {
-                if (width + 1 + word.length() > 55) {
-                    wrapped.append('\n');
-                    width = 0;
-                } else {
-                    wrapped.append(' ');
-                    width++;
-                }
-            }
-            wrapped.append(word);
-            width += word.length();
-        }
-        return Component.text(wrapped.toString());
+        return Component.text(description);
     }
 
     private static ActionButton close() {
