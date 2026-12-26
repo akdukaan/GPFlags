@@ -207,7 +207,8 @@ public class PlayerListener implements Listener {
      * @return If the movement was prevented
      */
     public static boolean flagsPreventMovement(Location locTo, Location locFrom, Set<Player> players) {
-        if (locTo.getBlockX() == locFrom.getBlockX() &&
+        if (locTo.getWorld() == locFrom.getWorld() &&
+                locTo.getBlockX() == locFrom.getBlockX() &&
                 locTo.getBlockY() == locFrom.getBlockY() &&
                 locTo.getBlockZ() == locFrom.getBlockZ()) {
             return false;

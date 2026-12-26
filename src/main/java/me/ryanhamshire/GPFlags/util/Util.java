@@ -193,17 +193,13 @@ public class Util {
         List<FlagDefinition> sortedDefs = new ArrayList<>(defs);
         sortedDefs.sort(Comparator.comparing(FlagDefinition::getName));
 
-        flagDefsList.append("<aqua>");
         for (FlagDefinition def : sortedDefs) {
             if (player.hasPermission("gpflags.flag." + def.getName())) {
-                flagDefsList.append(def.getName()).append("<grey>,<aqua> ");
+                if (flagDefsList.length() > 0) flagDefsList.append("<grey>, ");
+                flagDefsList.append("<aqua>").append(def.getName());
             }
         }
-        String def = flagDefsList.toString();
-        if (def.length() > 5) {
-            def = def.substring(0, def.length() - 4);
-        }
-        return def;
+        return flagDefsList.toString();
     }
 
     private static ArrayList<ItemStack> getDrops(Vehicle vehicle) {
@@ -222,7 +218,7 @@ public class Util {
         InventoryHolder holder = (InventoryHolder) vehicle;
         for (ItemStack stack : holder.getInventory()) {
             if (stack != null ) {
-                drops.add(stack);
+                drops.add(stack.clone());
             }
         }
         return drops;
@@ -237,8 +233,11 @@ public class Util {
         if (vehicle instanceof Mob) {
             vehicle.teleport(location);
         } else {
-            vehicle.remove();
+            // Collect drops first, since a removed vehicle no longer has any
             ArrayList<ItemStack> drops = getDrops(vehicle);
+            // The server drops container contents on removal, so empty it to avoid duplicating them
+            if (vehicle instanceof InventoryHolder) ((InventoryHolder) vehicle).getInventory().clear();
+            vehicle.remove();
             for (ItemStack stack : drops) {
                 world.dropItem(location, stack);
             }

@@ -142,6 +142,8 @@ public class FlagManager {
         // Deal with default flags being set
         if (DEFAULT_FLAG_ID.equals(claimId)) {
             for (Claim claim : GriefPrevention.instance.dataStore.getClaims()) {
+                // A claim's own setting overrides the default
+                if (getRawClaimFlag(claim, key) != null) continue;
                 if (isActive) {
                     def.onFlagSet(claim, flag.parameters);
                 } else {
@@ -330,13 +332,33 @@ public class FlagManager {
         if (claimFlags == null || !claimFlags.containsKey(def.getName().toLowerCase())) {
             return this.setFlag(claimId, def, false, null);
         } else {
-            try {
-                Claim claim = GriefPrevention.instance.dataStore.getClaim(Long.parseLong(claimId));
-                def.onFlagUnset(claim);
-            } catch (Throwable ignored) {}
+            if (DEFAULT_FLAG_ID.equals(claimId)) {
+                for (Claim claim : GriefPrevention.instance.dataStore.getClaims()) {
+                    if (getRawClaimFlag(claim, def.getName().toLowerCase()) == null) def.onFlagUnset(claim);
+                }
+            } else {
+                try {
+                    Claim claim = GriefPrevention.instance.dataStore.getClaim(Long.parseLong(claimId));
+                    def.onFlagUnset(claim);
+                } catch (Throwable ignored) {}
+            }
             claimFlags.remove(def.getName().toLowerCase());
             return new SetFlagResult(true, def.getUnSetMessage());
         }
+    }
+
+    /**
+     * Remove every flag set directly on a claim
+     *
+     * @param claim Claim to remove flags from
+     */
+    public void clearFlags(@NotNull Claim claim) {
+        ConcurrentHashMap<String, Flag> claimFlags = this.flags.remove(claim.getID().toString());
+        if (claimFlags == null) return;
+        for (Flag flag : claimFlags.values()) {
+            if (flag.getSet()) flag.getFlagDefinition().onFlagUnset(claim);
+        }
+        save();
     }
 
     List<MessageSpecifier> load(String input) throws InvalidConfigurationException {
@@ -365,6 +387,8 @@ public class FlagManager {
             }
         }
         if (errors.isEmpty() && FlagsDataStore.PRIOR_CONFIG_VERSION == 0) save();
+        // The flags are converted now, so a reload must not convert them a second time
+        FlagsDataStore.PRIOR_CONFIG_VERSION = FlagsDataStore.CONFIG_VERSION;
         return errors;
     }
 

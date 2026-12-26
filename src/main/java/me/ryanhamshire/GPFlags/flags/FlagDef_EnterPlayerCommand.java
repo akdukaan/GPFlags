@@ -46,7 +46,7 @@ public class FlagDef_EnterPlayerCommand extends PlayerMovementFlagDefinition {
         String[] commandLines = commandLinesString.split("\\s*;\\s*");
         for (String commandLine : commandLines) {
             MessagingUtil.logFlagCommands("Entrance command: " + commandLine);
-            Bukkit.getServer().dispatchCommand(Bukkit.getServer().getConsoleSender(), commandLine);
+            Bukkit.getServer().dispatchCommand(player, commandLine);
         }
     }
 

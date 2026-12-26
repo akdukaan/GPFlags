@@ -50,7 +50,7 @@ public class FlagDef_BuyContainerTrust extends PlayerMovementFlagDefinition {
 
         try {
             double cost = Double.parseDouble(parameters);
-            if (cost < 0) {
+            if (cost < 0 || Double.isNaN(cost) || Double.isInfinite(cost)) {
                 return new SetFlagResult(false, new MessageSpecifier(Messages.CostRequired));
             }
         } catch (NumberFormatException e) {

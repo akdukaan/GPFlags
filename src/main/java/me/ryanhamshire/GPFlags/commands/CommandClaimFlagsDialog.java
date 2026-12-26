@@ -292,6 +292,11 @@ public class CommandClaimFlagsDialog implements TabExecutor {
                 view -> listEdit(player, claimId, def, page, query, listPage + 1)));
         if (flag != null && flag.getSet()) buttons.add(button(player, claimId, Component.text("Disable"),
                 "Turn this flag off here, even if it is on for the world or a parent claim.", view -> {
+                    if (!player.hasPermission("gpflags.flag." + def.getName())
+                            || !Util.canConfigureClaimFlags(player, currentClaim(player), def)) {
+                        MessagingUtil.sendMessage(player, TextMode.Err, Messages.NotYourClaim);
+                        return;
+                    }
                     SetFlagResult result = GPFlags.getInstance().getFlagManager()
                             .setFlag(Long.toString(claimId), def, false, player);
                     MessagingUtil.sendMessage(player, result.isSuccess() ? TextMode.Success : TextMode.Err,
@@ -403,7 +408,7 @@ public class CommandClaimFlagsDialog implements TabExecutor {
             case "noenterplayer": return "Enter the names of players to keep out, separated by spaces.";
             case "changebiome": return "Enter a biome, like plains or minecraft:plains.";
             case "respawnlocation": return "Enter where players respawn after dying here: world x y z, optionally followed by yaw and pitch.";
-            case "trappeddestination": return "Enter where /trapped sends players: world x y z, optionally followed by yaw and pitch.";
+            case "trappeddestination": return "Enter where /trapped sends players: world x y z, using whole numbers.";
             case "nomobspawnstype": return "Enter the mobs to stop spawning, separated by semicolons, like zombie;skeleton.";
             case "noopendoors": return "Enter which to protect: doors, trapdoors or gates. Separate more than one with commas.";
             case "nopotioneffects": return "Enter the potion effects to remove, separated by spaces, or all.";

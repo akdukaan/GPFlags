@@ -79,16 +79,19 @@ public class FlagDef_AllowPvP extends PlayerMovementFlagDefinition {
         // Check if we need to send a message
         WorldSettings settings = this.settingsManager.get(player.getWorld());
         if (!settings.pvpRequiresClaimFlag) return;
-        if (!settings.pvpEnterClaimMessageEnabled) return;
 
         // Entering a PVP zone
         if (flagTo != null && flagFrom == null) {
-            MessagingUtil.sendMessage(player, TextMode.Warn + settings.pvpEnterClaimMessage);
+            if (settings.pvpEnterClaimMessageEnabled) {
+                MessagingUtil.sendMessage(player, TextMode.Warn + settings.pvpEnterClaimMessage);
+            }
             return;
         }
         // Leaving a PVP zone
         if (flagTo == null && flagFrom != null) {
-            MessagingUtil.sendMessage(player, TextMode.Success + settings.pvpExitClaimMessage);
+            if (settings.pvpExitClaimMessageEnabled) {
+                MessagingUtil.sendMessage(player, TextMode.Success + settings.pvpExitClaimMessage);
+            }
         }
     }
 

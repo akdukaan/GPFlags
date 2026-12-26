@@ -109,7 +109,7 @@ permissions:
       description: Grants all administrative functionality.
       children:
           gpflags.command.setclaimflag: true
-          gpflags.command.setdefaultflag: true
+          gpflags.command.setdefaultclaimflag: true
           gpflags.command.setworldflag: true
           gpflags.command.setserverflag: true
           gpflags.command.listflags: true
@@ -442,6 +442,7 @@ permissions:
     description: Grants permission to use /SetClaimFlag and /UnsetClaimFlag.
     default: op
     children:
+      gpflags.command.unsetclaimflag: true
       gpflags.command.listclaimflags: true
   gpflags.command.unsetclaimflag:
     description: Grants permission to use /UnSetClaimFlag.

@@ -87,7 +87,8 @@ public class GPFlagsConfig {
             settings.noMobSpawnIgnoreSpawners = inConfig.getBoolean("World Flags." + worldName + ".NoMobSpawn Flag Ignores Spawners and Eggs", true);
             outConfig.set("World Flags." + worldName + ".NoMobSpawn Flag Ignores Spawners and Eggs", settings.noMobSpawnIgnoreSpawners);
 
-            settings.clearFlagsOnTransferClaim = inConfig.getBoolean("World Flags." + worldName + ".Reset Flags On Transfer Claim", false);
+            settings.clearFlagsOnTransferClaim = inConfig.getBoolean("World Flags." + worldName + ".Clear Flags On Transfer Claim",
+                    inConfig.getBoolean("World Flags." + worldName + ".Reset Flags On Transfer Claim", false)); // old name
             outConfig.set("World Flags." + worldName + ".Clear Flags On Transfer Claim", settings.clearFlagsOnTransferClaim);
 
             outConfig.options().header("GP Flags\n" + "Plugin Version: " + plugin.getDescription().getVersion() +
@@ -257,8 +258,8 @@ public class GPFlagsConfig {
             this.flagManager.getFlagDefinitions().forEach(flagDefinition -> flagDefinition.updateSettings(plugin.getWorldSettingsManager()));
         }
 
+        File flagsFile = new File(FlagsDataStore.flagsFilePath);
         try {
-            File flagsFile = new File(FlagsDataStore.flagsFilePath);
             List<MessageSpecifier> errors = this.flagManager.load(flagsFile);
             if (errors.size() > 0) {
                 File errorFile = new File(FlagsDataStore.flagsErrorFilePath);
@@ -271,7 +272,17 @@ public class GPFlagsConfig {
             }
         } catch (Throwable e) {
             MessagingUtil.sendMessage(null, "<red>Unable to initialize the file system data store.  Details:");
-            MessagingUtil.sendMessage(null, e.getMessage());
+            MessagingUtil.sendMessage(null, String.valueOf(e.getMessage()));
+            // Stop here. Continuing would save the (now empty) flags over the file we couldn't read.
+            try {
+                if (flagsFile.exists()) Files.copy(flagsFile, new File(FlagsDataStore.flagsErrorFilePath));
+                MessagingUtil.sendMessage(null, "<red>No flags are active. Your flags were backed up to flagsError.yml. " +
+                        "Fix flags.yml and run /gpflags reload before setting any flags.");
+            } catch (IOException copyError) {
+                MessagingUtil.sendMessage(null, "<red>No flags are active, and flags.yml could not be backed up. " +
+                        "Copy it somewhere safe before setting any flags.");
+            }
+            return;
         }
 
         //drop any flags which no longer correspond to existing land claims (maybe they were deleted)

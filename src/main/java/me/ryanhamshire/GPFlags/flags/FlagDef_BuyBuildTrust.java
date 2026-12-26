@@ -50,7 +50,7 @@ public class FlagDef_BuyBuildTrust extends PlayerMovementFlagDefinition {
 
         try {
             double cost = Double.parseDouble(parameters);
-            if (cost < 0) {
+            if (cost < 0 || Double.isNaN(cost) || Double.isInfinite(cost)) {
                 return new SetFlagResult(false, new MessageSpecifier(Messages.CostRequired));
             }
         } catch (NumberFormatException e) {
@@ -66,6 +66,7 @@ public class FlagDef_BuyBuildTrust extends PlayerMovementFlagDefinition {
 
         if (claimTo == null) return;
         if (claimTo.getPermission(player.getUniqueId().toString()) == ClaimPermission.Build) return;
+        if (player.getUniqueId().equals(claimTo.getOwnerID())) return;
         MessagingUtil.sendMessage(player, TextMode.Info, Messages.BuildTrustPrice, flagTo.parameters);
     }
 }

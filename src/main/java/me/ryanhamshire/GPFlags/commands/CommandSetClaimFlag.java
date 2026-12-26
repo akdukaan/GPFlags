@@ -78,6 +78,7 @@ public class CommandSetClaimFlag implements TabExecutor {
         Collection<Flag> flags;
         flags = gpflags.getFlagManager().getFlags(claim.getID().toString());
         for (Flag flag : flags) {
+            if (!flag.getSet()) continue;
             if (flagName.equalsIgnoreCase("OwnerFly")) {
                 if (flag.getFlagDefinition().getName().equalsIgnoreCase("OwnerMemberFly")) {
                     MessagingUtil.sendMessage(player, TextMode.Warn, Messages.NoOwnerFlag);

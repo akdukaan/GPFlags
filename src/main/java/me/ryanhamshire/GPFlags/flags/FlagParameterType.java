@@ -64,7 +64,7 @@ public enum FlagParameterType {
                 break;
             case POTION_EFFECTS:
                 values.add("all");
-                Registry.EFFECT.forEach(effect -> values.add(effect.getName().toLowerCase(Locale.ROOT)));
+                Registry.EFFECT.forEach(effect -> values.add(effect.getKey().getKey()));
                 break;
             case SPAWN_REASONS:
                 for (CreatureSpawnEvent.SpawnReason reason : CreatureSpawnEvent.SpawnReason.values()) values.add(reason.name().toLowerCase(Locale.ROOT));

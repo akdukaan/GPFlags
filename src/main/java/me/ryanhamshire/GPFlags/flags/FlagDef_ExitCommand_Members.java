@@ -34,7 +34,7 @@ public class FlagDef_ExitCommand_Members extends PlayerMovementFlagDefinition {
         if (flagTo != null && flagTo.parameters.equals(flagFrom.parameters)) return;
 
         if (player.hasPermission("gpflags.bypass.exitcommand")) return;
-        if (!Util.canAccess(claimTo, player)) return;
+        if (!Util.canAccess(claimFrom, player)) return;
         executeFlagCommandsFromConsole(flagFrom, player, claimFrom);
     }
 

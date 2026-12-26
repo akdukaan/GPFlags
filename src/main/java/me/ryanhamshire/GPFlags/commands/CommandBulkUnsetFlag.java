@@ -66,9 +66,7 @@ public class CommandBulkUnsetFlag implements TabExecutor {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] args) {
         if (args.length == 2) {
             return Util.flagTab(commandSender, args[1]);
-        } else if (args.length == 3) {
-            return Util.paramTab(commandSender, args);
-        } else if (args.length > 3) {
+        } else if (args.length >= 3) {
             return Collections.emptyList();
         }
         return null;

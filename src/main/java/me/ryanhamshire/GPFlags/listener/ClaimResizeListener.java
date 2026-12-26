@@ -5,21 +5,21 @@ import me.ryanhamshire.GPFlags.FlagManager;
 import me.ryanhamshire.GPFlags.GPFlags;
 import me.ryanhamshire.GPFlags.ClaimContextTracker;
 import me.ryanhamshire.GPFlags.flags.FlagDef_ChangeBiome;
-import me.ryanhamshire.GPFlags.flags.FlagDefinition;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.events.ClaimResizeEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 public class ClaimResizeListener implements Listener {
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     private void onClaimResize(ClaimResizeEvent event) {
-        Claim claimTo = event.getTo();
-        Claim claimFrom = event.getFrom();
-        World world = claimFrom.getGreaterBoundaryCorner().getWorld();
+        Claim claim = event.getFrom();
+        World world = claim.getGreaterBoundaryCorner().getWorld();
 
         // GriefPrevention fires this event before checking whether the resize overlaps another claim,
         // so the event's "to" claim can describe a resize that never happens. Instead of trusting it,
@@ -27,28 +27,29 @@ public class ClaimResizeListener implements Listener {
         // applied (or rejected).
         ClaimContextTracker.syncWorldLater(world, 1);
 
-        // Deal with claims
+        // Flags that act on the claim's area need to be moved to the new boundaries
         FlagManager manager = GPFlags.getInstance().getFlagManager();
-        Flag keepLoaded = manager.getRawClaimFlag(claimFrom, "KeepLoaded");
-        if (keepLoaded != null) {
-            FlagDefinition def = manager.getFlagDefinitionByName("KeepLoaded");
-            if (keepLoaded.getSet()) {
-                def.onFlagUnset(claimFrom);
-                def.onFlagSet(claimTo, null);
-            }
-        }
+        Flag keepLoadedFlag = manager.getRawClaimFlag(claim, "keeploaded");
+        Flag changeBiomeFlag = manager.getRawClaimFlag(claim, "changebiome");
+        boolean keepLoaded = keepLoadedFlag != null && keepLoadedFlag.getSet();
+        boolean changeBiome = changeBiomeFlag != null && changeBiomeFlag.getSet();
+        if (!keepLoaded && !changeBiome) return;
 
-        Flag changeBiome = manager.getRawClaimFlag(claimFrom, "ChangeBiome");
-        if (changeBiome != null && changeBiome.getSet()) {
-            FlagDefinition def = manager.getFlagDefinitionByName("ChangeBiome");
-            if (def instanceof FlagDef_ChangeBiome) {
-                ((FlagDef_ChangeBiome) def).changeBiome(
-                        Bukkit.getConsoleSender(),
-                        claimTo,
-                        changeBiome.getParameters()
-                );
-            }
-        }
+        // Release the old chunks now, while the claim still has its old boundaries
+        if (keepLoaded) keepLoadedFlag.getFlagDefinition().onFlagUnset(claim);
 
+        Location oldLesser = claim.getLesserBoundaryCorner();
+        Location oldGreater = claim.getGreaterBoundaryCorner();
+        Bukkit.getScheduler().runTaskLater(GPFlags.getInstance(), () -> {
+            // GriefPrevention updates the existing claim's boundaries, or leaves them if the resize was rejected
+            if (keepLoaded) keepLoadedFlag.getFlagDefinition().onFlagSet(claim, keepLoadedFlag.getParameters());
+
+            boolean resized = !oldLesser.equals(claim.getLesserBoundaryCorner())
+                    || !oldGreater.equals(claim.getGreaterBoundaryCorner());
+            if (changeBiome && resized) {
+                ((FlagDef_ChangeBiome) changeBiomeFlag.getFlagDefinition()).changeBiome(
+                        Bukkit.getConsoleSender(), claim, changeBiomeFlag.getParameters());
+            }
+        }, 1);
     }
 }

@@ -34,6 +34,7 @@ public class CommandList {
         HashSet<String> aliases = new HashSet<String>();
         aliases.add(commandName);
         aliases.add("minecraft:" + commandName);
+        if (commandName.startsWith("minecraft:")) aliases.add(commandName.substring("minecraft:".length()));
         for (Plugin plugin : Bukkit.getServer().getPluginManager().getPlugins()) {
             JavaPlugin javaPlugin = (JavaPlugin) plugin;
             Command command = javaPlugin.getCommand(commandName);

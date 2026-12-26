@@ -17,17 +17,9 @@ public class FlagDef_SpawnReasonWhitelist extends FlagDefinition {
         Flag flag = this.getFlagInstanceAtLocation(event.getLocation(), null);
         if (flag == null) return;
         for (String string : flag.getParametersArray()) {
-            CreatureSpawnEvent.SpawnReason reason;
-            try {
-                reason = CreatureSpawnEvent.SpawnReason.valueOf(string.toUpperCase());
-            } catch (IllegalArgumentException ex) {
-                return;
-            }
-            if (reason != event.getSpawnReason()) {
-                event.setCancelled(true);
-                return;
-            }
+            if (event.getSpawnReason().name().equalsIgnoreCase(string)) return;
         }
+        event.setCancelled(true);
     }
 
     @Override

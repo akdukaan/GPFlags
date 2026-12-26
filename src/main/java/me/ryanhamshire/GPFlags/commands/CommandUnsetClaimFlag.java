@@ -23,12 +23,16 @@ import java.util.List;
 public class CommandUnsetClaimFlag implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String s, @NotNull String[] args) {
-        if (!sender.hasPermission("gpflags.command.setclaimflag")) {
+        if (!sender.hasPermission("gpflags.command.unsetclaimflag")) {
             MessagingUtil.sendMessage(sender, TextMode.Err, Messages.NoCommandPermission, command.toString());
             return true;
         }
         if (args.length < 1) return false;
 
+        if (!(sender instanceof Player)) {
+            MessagingUtil.sendMessage(sender, TextMode.Warn, Messages.PlayerOnlyCommand, command.toString());
+            return true;
+        }
         Player player = ((Player) sender);
 
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());

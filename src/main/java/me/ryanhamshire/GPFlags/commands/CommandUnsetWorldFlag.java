@@ -26,6 +26,10 @@ public class CommandUnsetWorldFlag implements TabExecutor {
         }
         if (args.length < 1) return false;
 
+        if (!(sender instanceof Player)) {
+            MessagingUtil.sendMessage(sender, TextMode.Warn, Messages.PlayerOnlyCommand, command.toString());
+            return true;
+        }
         Player player = ((Player) sender);
         String flagName = args[0];
         GPFlags plugin = GPFlags.getInstance();
