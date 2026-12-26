@@ -14,7 +14,7 @@ import org.bukkit.command.TabExecutor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Vector;
 
@@ -47,6 +47,12 @@ public class CommandBulkSetFlag implements TabExecutor {
             return true;
         }
 
+        // Changing the biome rewrites every block in a claim, so it has to be done one claim at a time
+        if (def.getName().equalsIgnoreCase("ChangeBiome")) {
+            MessagingUtil.sendMessage(commandSender, "<red>ChangeBiome can't be set in bulk. Use /setclaimflag in each claim instead.");
+            return true;
+        }
+
         String[] params = new String[args.length - 2];
         System.arraycopy(args, 2, params, 0, args.length - 2);
 
@@ -65,11 +71,11 @@ public class CommandBulkSetFlag implements TabExecutor {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] args) {
         if (args.length == 2) {
-            return Util.flagTab(commandSender, args[1]);
-        } else if (args.length == 3) {
-            return Util.paramTab(commandSender, args);
-        } else if (args.length > 3) {
-            return Collections.emptyList();
+            List<String> flags = Util.flagTab(commandSender, args[1]);
+            flags.removeIf(flag -> flag.equalsIgnoreCase("ChangeBiome"));
+            return flags;
+        } else if (args.length >= 3) {
+            return Util.paramTab(commandSender, Arrays.copyOfRange(args, 1, args.length));
         }
         return null;
     }

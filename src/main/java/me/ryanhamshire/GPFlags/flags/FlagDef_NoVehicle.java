@@ -51,7 +51,8 @@ public class FlagDef_NoVehicle extends PlayerMovementFlagDefinition {
         if (Util.shouldBypass(player, claimTo, flagTo)) return;
 
         // Break the vehicle and alert all passengers
-        Util.breakVehicle(vehicle, from);
+        // There is no previous location when the player logs in or respawns
+        Util.breakVehicle(vehicle, from != null ? from : vehicle.getLocation());
         for (Entity rider : passengers) {
             if (rider instanceof Player) {
                 MessagingUtil.sendMessage(rider, TextMode.Err, Messages.NoVehicleAllowed);

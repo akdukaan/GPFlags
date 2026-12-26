@@ -46,11 +46,21 @@ public class FlagDef_SpleefArena extends FlagDefinition {
         if (!claim.contains(Util.getInBoundsLocation(player), false, false)) return;
 
 
+        // Chunks on the edge of the claim extend past it, so only touch blocks inside the claim
+        Location lesser = claim.getLesserBoundaryCorner();
+        Location greater = claim.getGreaterBoundaryCorner();
+        int minY = Util.getMinHeight(location);
+        int maxY = Util.getMaxHeight(location);
         ArrayList<Chunk> chunks = claim.getChunks();
         for (Chunk chunk : chunks) {
             for (int x = 0; x < 16; x++) {
+                int blockX = (chunk.getX() << 4) + x;
+                if (blockX < lesser.getBlockX() || blockX > greater.getBlockX()) continue;
                 for (int z = 0; z < 16; z++) {
-                    for (int y = Util.getMinHeight(location); y < Util.getMaxHeight(location) - data.differenceY; y++) {
+                    int blockZ = (chunk.getZ() << 4) + z;
+                    if (blockZ < lesser.getBlockZ() || blockZ > greater.getBlockZ()) continue;
+                    // The height difference can be negative, so keep both blocks within the world
+                    for (int y = Math.max(minY, minY - data.differenceY); y < Math.min(maxY, maxY - data.differenceY); y++) {
                         Block block = chunk.getBlock(x, y, z);
                         if (data.isReference(block)) {
                             chunk.getBlock(x, y + data.differenceY, z).setType(data.actionableMaterial);

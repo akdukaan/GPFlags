@@ -16,11 +16,8 @@ import org.jetbrains.annotations.Nullable;
 
 public class FlagDef_EnterMessage extends PlayerMovementFlagDefinition {
 
-    private final String prefix;
-
     public FlagDef_EnterMessage(FlagManager manager, GPFlags plugin) {
         super(manager, plugin);
-        this.prefix = plugin.getFlagsDataStore().getMessage(Messages.EnterExitPrefix);
     }
 
     @Override
@@ -47,7 +44,7 @@ public class FlagDef_EnterMessage extends PlayerMovementFlagDefinition {
             }
         }
         message = message.replace("%name%", player.getName());
-        MessagingUtil.sendMessage(player, TextMode.Info + prefix + message);
+        MessagingUtil.sendMessage(player, TextMode.Info + plugin.getFlagsDataStore().getMessage(Messages.EnterExitPrefix) + message);
     }
 
     @Override

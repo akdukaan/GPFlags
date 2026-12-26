@@ -30,13 +30,14 @@ public class FlagDef_NoPotionEffects extends PlayerMovementFlagDefinition {
         World world = claim.getLesserBoundaryCorner().getWorld();
         for (Player player : world.getPlayers()) {
             if (claim.contains(Util.getInBoundsLocation(player), false, false)) {
+                if (player.hasPermission("gpflags.bypass.nopotioneffects")) continue;
                 for (PotionEffect potionEffect : player.getActivePotionEffects()) {
                     PotionEffectType effectType = potionEffect.getType();
                     if (string.equalsIgnoreCase("all")) {
                         player.removePotionEffect(effectType);
                     } else {
                         for (String s : string.split(" ")) {
-                            if (effectType.getName().equalsIgnoreCase(s)) {
+                            if (isSameEffect(effectType, s)) {
                                 player.removePotionEffect(effectType);
                             }
                         }
@@ -60,7 +61,7 @@ public class FlagDef_NoPotionEffects extends PlayerMovementFlagDefinition {
             } else {
                 String[] paramArray = flagTo.getParametersArray();
                 for (String string : paramArray) {
-                    if (effectType.getName().equalsIgnoreCase(string)) {
+                    if (isSameEffect(effectType, string)) {
                         player.removePotionEffect(effectType);
                     }
                 }
@@ -88,7 +89,7 @@ public class FlagDef_NoPotionEffects extends PlayerMovementFlagDefinition {
             return;
         }
         for (String string : paramArray) {
-            if (effectType.getName().equalsIgnoreCase(string)) {
+            if (isSameEffect(effectType, string)) {
                 event.setCancelled(true);
                 return;
             }
@@ -127,4 +128,12 @@ public class FlagDef_NoPotionEffects extends PlayerMovementFlagDefinition {
         return new MessageSpecifier(Messages.DisabledNoPotionEffects);
     }
 
+    /**
+     * An effect's getName() can be its old name (INCREASE_DAMAGE) even though it's looked up by its
+     * new one (strength), so compare the effects themselves too.
+     */
+    private static boolean isSameEffect(PotionEffectType type, String name) {
+        if (name.isEmpty()) return false;
+        return type.getName().equalsIgnoreCase(name) || type.equals(PotionEffectType.getByName(name.toUpperCase()));
+    }
 }

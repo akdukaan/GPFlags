@@ -23,7 +23,7 @@ public class FlagDef_NoMobSpawns extends FlagDefinition {
         if (reason == SpawnReason.SLIME_SPLIT) return;
         if (reason == SpawnReason.COMMAND) return;
         WorldSettings settings = this.settingsManager.get(event.getEntity().getWorld());
-        if (settings.noMonsterSpawnIgnoreSpawners && Util.isSpawnerReason(reason)) return;
+        if (settings.noMobSpawnIgnoreSpawners && Util.isSpawnerReason(reason)) return;
 
         Flag flag = this.getFlagInstanceAtLocation(event.getLocation(), null);
         if (flag == null) return;

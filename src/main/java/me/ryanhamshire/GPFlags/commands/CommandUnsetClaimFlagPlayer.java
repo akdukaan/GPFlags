@@ -47,7 +47,7 @@ public class CommandUnsetClaimFlagPlayer implements TabExecutor {
             return false;
         }
         if (!def.getFlagType().contains(FlagDefinition.FlagType.CLAIM)) {
-            MessagingUtil.sendMessage(player, TextMode.Err, Messages.NoFlagInClaim);
+            MessagingUtil.sendMessage(sender, TextMode.Err, Messages.NoFlagInClaim);
             return true;
         }
 

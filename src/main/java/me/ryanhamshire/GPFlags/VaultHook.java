@@ -19,8 +19,7 @@ public class VaultHook {
         Economy econ = getEconomy();
         if (econ == null) return false;
         if (econ.getBalance(player) < amount) return false;
-        econ.withdrawPlayer(player, amount);
-        return true;
+        return econ.withdrawPlayer(player, amount).transactionSuccess();
     }
 
     public static Economy getEconomy() {

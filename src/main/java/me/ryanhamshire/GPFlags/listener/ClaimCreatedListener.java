@@ -15,6 +15,7 @@ public class ClaimCreatedListener implements Listener {
     private void onClaimCreate(ClaimCreatedEvent event) {
         Collection<Flag> defaultFlags = GPFlags.getInstance().getFlagManager().getFlags(FlagManager.DEFAULT_FLAG_ID);
         for (Flag flag : defaultFlags) {
+            if (!flag.getSet()) continue;
             flag.getFlagDefinition().onFlagSet(event.getClaim(), flag.parameters);
         }
     }

@@ -50,7 +50,7 @@ public class CommandSetClaimFlagPlayer implements TabExecutor {
             return false;
         }
         if (!def.getFlagType().contains(FlagDefinition.FlagType.CLAIM)) {
-            MessagingUtil.sendMessage(player, TextMode.Err, Messages.NoFlagInClaim);
+            MessagingUtil.sendMessage(commandSender, TextMode.Err, Messages.NoFlagInClaim);
             return true;
         }
 

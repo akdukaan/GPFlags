@@ -2,7 +2,9 @@ package me.ryanhamshire.GPFlags.flags;
 
 import me.ryanhamshire.GPFlags.*;
 import me.ryanhamshire.GriefPrevention.Claim;
+import me.ryanhamshire.GriefPrevention.events.ClaimDeletedEvent;
 import org.bukkit.Chunk;
+import org.bukkit.event.EventHandler;
 
 import java.util.*;
 
@@ -27,6 +29,13 @@ public class FlagDef_KeepLoaded extends FlagDefinition {
         for (Chunk chunk : chunks) {
             chunk.setForceLoaded(false);
         }
+    }
+
+    @EventHandler
+    public void onClaimDelete(ClaimDeletedEvent event) {
+        // Force-loaded chunks are saved with the world, so they'd stay loaded forever
+        Flag flag = plugin.getFlagManager().getRawClaimFlag(event.getClaim(), "keeploaded");
+        if (flag != null && flag.getSet()) onFlagUnset(event.getClaim());
     }
 
     @Override

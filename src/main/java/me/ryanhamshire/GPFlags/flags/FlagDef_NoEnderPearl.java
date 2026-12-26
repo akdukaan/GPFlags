@@ -2,7 +2,6 @@ package me.ryanhamshire.GPFlags.flags;
 
 import me.ryanhamshire.GPFlags.Flag;
 import me.ryanhamshire.GPFlags.FlagManager;
-import me.ryanhamshire.GPFlags.FlagsDataStore;
 import me.ryanhamshire.GPFlags.GPFlags;
 import me.ryanhamshire.GPFlags.MessageSpecifier;
 import me.ryanhamshire.GPFlags.Messages;
@@ -41,7 +40,7 @@ public class FlagDef_NoEnderPearl extends FlagDefinition {
             String owner = claim.getOwnerName();
             String playerName = player.getName();
 
-            String msg = new FlagsDataStore().getMessage(Messages.NoEnderPearlInClaim);
+            String msg = plugin.getFlagsDataStore().getMessage(Messages.NoEnderPearlInClaim);
             msg = msg.replace("{p}", playerName).replace("{o}", owner);
             msg = msg.replace("{0}", playerName).replace("{1}", owner);
             MessagingUtil.sendMessage(player, TextMode.Warn + msg);
@@ -52,13 +51,14 @@ public class FlagDef_NoEnderPearl extends FlagDefinition {
         flag = this.getFlagInstanceAtLocation(event.getTo(), event.getPlayer());
         if (flag != null) {
             Claim claim = GriefPrevention.instance.dataStore.getClaimAt(event.getTo(), false, null);
-            if (!Util.shouldBypass(player, claim, flag)) return;
+            if (Util.shouldBypass(player, claim, flag)) return;
 
             event.setCancelled(true);
             String owner = claim.getOwnerName();
 
-            String msg = new FlagsDataStore().getMessage(Messages.NoEnderPearlToClaim);
-            MessagingUtil.sendMessage(player, TextMode.Warn + msg.replace("{o}", owner).replace("{p}", player.getName()));
+            String msg = plugin.getFlagsDataStore().getMessage(Messages.NoEnderPearlToClaim);
+            MessagingUtil.sendMessage(player, TextMode.Warn + msg.replace("{o}", owner).replace("{p}", player.getName())
+                    .replace("{0}", player.getName()).replace("{1}", owner));
         }
     }
 

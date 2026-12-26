@@ -45,7 +45,7 @@ public class FlagDef_ExitPlayerCommand extends PlayerMovementFlagDefinition {
         String[] commandLines = commandLinesString.split("\\s*;\\s*");
         for (String commandLine : commandLines) {
             MessagingUtil.logFlagCommands("Exit command: " + commandLine);
-            Bukkit.getServer().dispatchCommand(Bukkit.getServer().getConsoleSender(), commandLine);
+            Bukkit.getServer().dispatchCommand(player, commandLine);
         }
     }
 

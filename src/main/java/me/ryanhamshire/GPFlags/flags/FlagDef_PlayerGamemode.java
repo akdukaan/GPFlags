@@ -7,7 +7,6 @@ import me.ryanhamshire.GPFlags.util.Util;
 import me.ryanhamshire.GriefPrevention.Claim;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -29,7 +28,7 @@ public class FlagDef_PlayerGamemode extends PlayerMovementFlagDefinition impleme
     public void onChangeClaim(Player player, Location lastLocation, Location to, Claim claimFrom, Claim claimTo, @Nullable Flag flagFrom, @Nullable Flag flagTo) {
         WorldSettings settings = this.settingsManager.get(player.getWorld());
 
-        if (Util.shouldBypass(player, claimTo, this.getName())) return;
+        if (Util.shouldBypass(player, claimTo, "gpflags.bypass." + this.getName())) return;
 
         if (flagTo == null) { // moving from something to null
 
@@ -37,9 +36,13 @@ public class FlagDef_PlayerGamemode extends PlayerMovementFlagDefinition impleme
             changeGamemode(player, defaultGamemode, true);
 
             if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
-                Block block = player.getLocation().getBlock();
-                Block fallTo = FlightManager.getFloor(block.getRelative(BlockFace.DOWN));
-                player.teleport(fallTo.getRelative(BlockFace.UP).getLocation());
+                // They may have been flying, so put them on the ground if the fall would hurt.
+                // Use the location they're moving to, since they haven't left the claim yet.
+                Location ground = to.clone();
+                ground.setY(FlightManager.getFloor(to.getBlock().getRelative(BlockFace.DOWN)).getY() + 1);
+                if (to.getY() - ground.getY() > 3) {
+                    player.teleport(ground);
+                }
             }
             return;
         }
