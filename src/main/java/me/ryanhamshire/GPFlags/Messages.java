@@ -289,5 +289,11 @@ public enum Messages {
     EnabledRestoreGrazedGrass,
     DisabledRestoreGrazedGrass,
 
+    EnableAutoReplant,
+    DisableAutoReplant,
+    AutoReplantNotRipe,
+    AutoReplantPickBerries,
+    AutoReplantSneakToBreak,
+
     Prefix
 }

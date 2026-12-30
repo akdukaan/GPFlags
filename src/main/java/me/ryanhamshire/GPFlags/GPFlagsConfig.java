@@ -196,6 +196,7 @@ public class GPFlagsConfig {
             this.flagManager.registerFlagDefinition(new FlagDef_NoPotionEffects(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_SpawnReasonWhitelist(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_NoCropTrampling(this.flagManager, plugin));
+            this.flagManager.registerFlagDefinition(new FlagDef_AutoReplant(this.flagManager, plugin));
 
             this.flagManager.registerFlagDefinition(new FlagDef_ViewContainers(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_ReadLecterns(this.flagManager, plugin));
