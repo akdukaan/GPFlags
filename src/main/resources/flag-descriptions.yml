@@ -9,6 +9,7 @@ allowitemframecontents: "Allows players with container trust to add, rotate and 
 allowpvp: "Allows players to fight each other in this claim."
 allowvillagertrading: "Lets players trade with villagers without requiring trust"
 allowwitherdamage: "Allows withers to deal damage in the claim."
+autoreplant: "Lets anyone harvest ripe crops and replants them automatically. Unripe crops can't be broken unless a player with build trust is sneaking. Works with wheat, carrots, potatoes, beetroot, nether wart, cocoa, sugar cane, cactus, bamboo, kelp, nether vines, melons, pumpkins, and berries."
 buyaccesstrust: "Allows players to buy access trust in the claim. They can use /buyaccesstrust while standing in the claim to buy access trust. The price is determined when setting the flag."
 buybuildtrust: "Allows players to buy build trust in the claim. They can use /buybuildtrust while standing in the claim to buy build trust. The price is determined when setting the flag."
 buycontainertrust: "Allows players to buy container trust in the claim. They can use /buycontainertrust while standing in the claim to buy container trust. The price is determined when setting the flag."
