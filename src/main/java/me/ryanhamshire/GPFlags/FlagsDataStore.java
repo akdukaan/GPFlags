@@ -405,11 +405,10 @@ public class FlagsDataStore {
         this.addDefault(defaults, Messages.EnabledRestoreGrazedGrass, "Grass will now immediiately regrow after being grazed by sheep.", null);
         this.addDefault(defaults, Messages.DisabledRestoreGrazedGrass, "Grass will no longer immediately regrow after being grazed by sheep.", null);
 
-        this.addDefault(defaults, Messages.EnableAutoReplant, "Anyone can now harvest ripe crops in this area, and harvested crops will be replanted.", null);
-        this.addDefault(defaults, Messages.DisableAutoReplant, "Crops in this area will no longer be open to everyone or be replanted when harvested.", null);
+        this.addDefault(defaults, Messages.EnableAutoReplant, "Players with container trust can now harvest ripe crops in this area, and harvested crops will be replanted.", null);
+        this.addDefault(defaults, Messages.DisableAutoReplant, "Crops in this area will no longer be replanted when harvested.", null);
         this.addDefault(defaults, Messages.AutoReplantNotRipe, "You can only harvest ripe crops here.", null);
         this.addDefault(defaults, Messages.AutoReplantPickBerries, "Right-click to pick berries here.", null);
-        this.addDefault(defaults, Messages.AutoReplantSneakToBreak, "Sneak to break this plant anyway.", null);
 
         //load the config file
         File file = new File(messagesFilePath);

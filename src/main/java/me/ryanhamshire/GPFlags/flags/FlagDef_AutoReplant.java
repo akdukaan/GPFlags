@@ -9,6 +9,7 @@ import me.ryanhamshire.GPFlags.TextMode;
 import me.ryanhamshire.GPFlags.util.MessagingUtil;
 import me.ryanhamshire.GPFlags.util.Util;
 import me.ryanhamshire.GriefPrevention.Claim;
+import me.ryanhamshire.GriefPrevention.ClaimPermission;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent;
 import org.bukkit.Bukkit;
@@ -17,9 +18,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Ageable;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
-import org.bukkit.block.data.type.CaveVinesPlant;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -38,8 +37,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lets anyone harvest ripe crops in the claim and replants what they harvest.
- * Plants that aren't ripe can't be broken, except by sneaking players with build trust.
+ * Lets players with container trust harvest ripe crops in the claim, and replants what gets harvested.
+ * Only players with build trust can break plants that aren't ripe, which removes them.
  */
 public class FlagDef_AutoReplant extends FlagDefinition {
 
@@ -65,36 +64,28 @@ public class FlagDef_AutoReplant extends FlagDefinition {
         super(manager, plugin);
     }
 
-    // Let players without trust harvest
+    // Let players with container trust harvest plants that normally need build trust
     @EventHandler
     public void onClaimPermissionCheck(ClaimPermissionCheckEvent event) {
         if (event.getDenialReason() == null) return;
-        Event trigger = event.getTriggeringEvent();
+        if (!(event.getTriggeringEvent() instanceof BlockBreakEvent)) return;
 
-        if (trigger instanceof BlockBreakEvent) {
-            Block block = ((BlockBreakEvent) trigger).getBlock();
-            Plant plant = getPlant(block);
-            if (plant == null || !isFlagged(block)) return;
+        BlockBreakEvent breakEvent = (BlockBreakEvent) event.getTriggeringEvent();
+        Block block = breakEvent.getBlock();
+        Plant plant = getPlant(block);
+        if (plant == null || !isFlagged(block)) return;
+        // Don't pass in the event so we don't infinite loop
+        if (event.getClaim().checkPermission(breakEvent.getPlayer(), ClaimPermission.Container, null) != null) return;
 
-            if (isBreakable(block, plant)) {
-                event.setDenialReason(null);
-            } else {
-                Messages message = plant == Plant.BERRIES ? Messages.AutoReplantPickBerries : Messages.AutoReplantNotRipe;
-                event.setDenialReason(() -> plugin.getFlagsDataStore().getMessage(message));
-            }
-        } else if (trigger instanceof PlayerInteractEvent) {
-            PlayerInteractEvent interactEvent = (PlayerInteractEvent) trigger;
-            if (interactEvent.getAction() != Action.RIGHT_CLICK_BLOCK) return;
-            // Sneaking uses the held item on the plant instead of picking the berries
-            if (interactEvent.getPlayer().isSneaking()) return;
-            Block block = interactEvent.getClickedBlock();
-            if (block == null || !hasRipeBerries(block) || !isFlagged(block)) return;
-
+        if (isBreakable(block, plant)) {
             event.setDenialReason(null);
+        } else {
+            Messages message = plant == Plant.BERRIES ? Messages.AutoReplantPickBerries : Messages.AutoReplantNotRipe;
+            event.setDenialReason(() -> plugin.getFlagsDataStore().getMessage(message));
         }
     }
 
-    // Hold trusted players to the same rules, so they don't break seedlings by accident
+    // GriefPrevention lets container trust break some crops, so stop those players from breaking unripe ones
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
@@ -103,14 +94,11 @@ public class FlagDef_AutoReplant extends FlagDefinition {
         if (!isFlagged(block)) return;
 
         Player player = event.getPlayer();
-        if (isRemovingPlants(player, block)) return;
+        if (hasBuildTrust(player, block)) return;
 
         event.setCancelled(true);
         Messages message = plant == Plant.BERRIES ? Messages.AutoReplantPickBerries : Messages.AutoReplantNotRipe;
         MessagingUtil.sendMessage(player, TextMode.Warn, message);
-        if (canBuild(player, block)) {
-            MessagingUtil.sendMessage(player, TextMode.Info, Messages.AutoReplantSneakToBreak);
-        }
     }
 
     // Sweet berries can be picked early for a smaller harvest
@@ -124,7 +112,7 @@ public class FlagDef_AutoReplant extends FlagDefinition {
         if (bush.getAge() < 2 || bush.getAge() == bush.getMaximumAge()) return;
         // Bone meal grows the bush instead of picking it
         if (event.getMaterial() == Material.BONE_MEAL) return;
-        if (!isFlagged(block) || isRemovingPlants(event.getPlayer(), block)) return;
+        if (!isFlagged(block)) return;
 
         event.setUseInteractedBlock(Event.Result.DENY);
         MessagingUtil.sendMessage(event.getPlayer(), TextMode.Warn, Messages.AutoReplantNotRipe);
@@ -133,8 +121,7 @@ public class FlagDef_AutoReplant extends FlagDefinition {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHarvest(BlockBreakEvent event) {
         Block block = event.getBlock();
-        if (getPlant(block) != Plant.SEEDED || !isFlagged(block)) return;
-        if (isRemovingPlants(event.getPlayer(), block)) return;
+        if (getPlant(block) != Plant.SEEDED || !isBreakable(block, Plant.SEEDED) || !isFlagged(block)) return;
 
         Ageable seedling = (Ageable) block.getBlockData();
         seedling.setAge(0);
@@ -174,11 +161,7 @@ public class FlagDef_AutoReplant extends FlagDefinition {
         return flag != null;
     }
 
-    private boolean isRemovingPlants(Player player, Block block) {
-        return player.isSneaking() && canBuild(player, block);
-    }
-
-    private boolean canBuild(Player player, Block block) {
+    private boolean hasBuildTrust(Player player, Block block) {
         Claim claim = GriefPrevention.instance.dataStore.getClaimAt(block.getLocation(), false, null);
         return claim == null || Util.canBuild(claim, player);
     }
@@ -264,16 +247,6 @@ public class FlagDef_AutoReplant extends FlagDefinition {
             if (((Directional) neighbor.getBlockData()).getFacing() == side.getOppositeFace()) return true;
         }
         return false;
-    }
-
-    private static boolean hasRipeBerries(Block block) {
-        if (getPlant(block) != Plant.BERRIES) return false;
-        BlockData data = block.getBlockData();
-        if (block.getType() == Material.SWEET_BERRY_BUSH) {
-            Ageable bush = (Ageable) data;
-            return bush.getAge() == bush.getMaximumAge();
-        }
-        return ((CaveVinesPlant) data).isBerries();
     }
 
     @Override

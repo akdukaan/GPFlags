@@ -293,7 +293,6 @@ public enum Messages {
     DisableAutoReplant,
     AutoReplantNotRipe,
     AutoReplantPickBerries,
-    AutoReplantSneakToBreak,
 
     Prefix
 }
