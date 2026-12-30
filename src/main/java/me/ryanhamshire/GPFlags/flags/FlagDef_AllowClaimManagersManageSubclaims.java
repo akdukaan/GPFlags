@@ -70,7 +70,6 @@ public class FlagDef_AllowClaimManagersManageSubclaims extends FlagDefinition {
 
         if (claim.parent != null) {
             if (requiredPermission != ClaimPermission.Edit && requiredPermission != ClaimPermission.Manage) return;
-            if (requiredPermission == ClaimPermission.Edit && claim.siegeData != null) return;
             if (!hasFlag(claim) || !hasParentManageTrust(claim, player)) return;
 
             event.setDenialReason(null);
@@ -92,7 +91,6 @@ public class FlagDef_AllowClaimManagersManageSubclaims extends FlagDefinition {
                 ? getRangedShovelTarget(player)
                 : interactEvent.getClickedBlock();
         if (targetBlock == null || isClaimCorner(claim, targetBlock.getLocation())) return;
-        if (claim.siegeData != null) return;
         if (!hasFlag(claim) || !hasManageTrust(claim, player)) return;
 
         event.setDenialReason(null);
