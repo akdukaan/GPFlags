@@ -12,6 +12,7 @@ import me.ryanhamshire.GriefPrevention.PlayerData;
 import me.ryanhamshire.GriefPrevention.ShovelMode;
 import me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,13 +20,22 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
 
 public class FlagDef_AllowClaimManagersManageSubclaims extends FlagDefinition {
 
+    private static final int SHOVEL_REACH = 100;
+    private static final Method GRIEF_PREVENTION_TARGET = resolveGriefPreventionTarget();
+
     public FlagDef_AllowClaimManagersManageSubclaims(FlagManager manager, GPFlags plugin) {
         super(manager, plugin);
+        if (GRIEF_PREVENTION_TARGET == null) {
+            plugin.getLogger().warning("GriefPrevention's shovel targeting method is unavailable. "
+                    + "Claim managers must click blocks directly when creating subclaims.");
+        }
     }
 
     @Override
@@ -71,18 +81,48 @@ public class FlagDef_AllowClaimManagersManageSubclaims extends FlagDefinition {
         if (!(event.getTriggeringEvent() instanceof PlayerInteractEvent)) return;
 
         PlayerInteractEvent interactEvent = (PlayerInteractEvent) event.getTriggeringEvent();
-        if (interactEvent.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Action action = interactEvent.getAction();
+        if (action != Action.RIGHT_CLICK_BLOCK && action != Action.RIGHT_CLICK_AIR) return;
 
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
         if (playerData.shovelMode != ShovelMode.Subdivide) return;
         if (playerData.lastShovelLocation != null && playerData.claimSubdividing != claim) return;
 
-        Block clickedBlock = interactEvent.getClickedBlock();
-        if (clickedBlock == null || isClaimCorner(claim, clickedBlock.getLocation())) return;
+        Block targetBlock = action == Action.RIGHT_CLICK_AIR
+                ? getRangedShovelTarget(player)
+                : interactEvent.getClickedBlock();
+        if (targetBlock == null || isClaimCorner(claim, targetBlock.getLocation())) return;
         if (claim.siegeData != null) return;
         if (!hasFlag(claim) || !hasManageTrust(claim, player)) return;
 
         event.setDenialReason(null);
+    }
+
+    private static Block getRangedShovelTarget(Player player) {
+        if (GRIEF_PREVENTION_TARGET == null) return null;
+        try {
+            Block target = (Block) GRIEF_PREVENTION_TARGET.invoke(null, player, SHOVEL_REACH);
+            return target == null || target.getType() == Material.AIR ? null : target;
+        } catch (ReflectiveOperationException e) {
+            // Keep GriefPrevention's denial when we cannot verify the target against the parent corners.
+            return null;
+        }
+    }
+
+    private static Method resolveGriefPreventionTarget() {
+        // The shovel uses a package-private method, which the permission event does not expose.
+        try {
+            Class<?> handler = Class.forName("me.ryanhamshire.GriefPrevention.PlayerEventHandler", false,
+                    GriefPrevention.class.getClassLoader());
+            Method method = handler.getDeclaredMethod("getTargetBlock", Player.class, int.class);
+            if (Modifier.isStatic(method.getModifiers()) && method.getReturnType() == Block.class
+                    && method.trySetAccessible()) {
+                return method;
+            }
+        } catch (ReflectiveOperationException | SecurityException | LinkageError ignored) {
+            // Other claim tool interactions work without the ranged targeting method.
+        }
+        return null;
     }
 
     private boolean hasFlag(Claim claim) {
