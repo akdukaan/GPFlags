@@ -294,5 +294,7 @@ public enum Messages {
     AutoReplantNotRipe,
     AutoReplantPickBerries,
 
+    NoPlaceholderPermission,
+
     Prefix
 }

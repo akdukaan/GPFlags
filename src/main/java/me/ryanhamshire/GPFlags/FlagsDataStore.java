@@ -410,6 +410,8 @@ public class FlagsDataStore {
         this.addDefault(defaults, Messages.AutoReplantNotRipe, "You can only harvest ripe crops here.", null);
         this.addDefault(defaults, Messages.AutoReplantPickBerries, "Right-click to pick berries here.", null);
 
+        this.addDefault(defaults, Messages.NoPlaceholderPermission, "You don't have permission to use some placeholders, so they will show as plain text: <aqua>{0}", "0: placeholders");
+
         //load the config file
         File file = new File(messagesFilePath);
         FileConfiguration config = YamlConfiguration.loadConfiguration(file);

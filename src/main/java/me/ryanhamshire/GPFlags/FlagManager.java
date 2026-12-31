@@ -2,7 +2,9 @@ package me.ryanhamshire.GPFlags;
 
 import com.google.common.io.Files;
 import me.ryanhamshire.GPFlags.flags.FlagDefinition;
+import me.ryanhamshire.GPFlags.flags.FlagParameterType;
 import me.ryanhamshire.GPFlags.util.MessagingUtil;
+import me.ryanhamshire.GPFlags.util.PlaceholderUtil;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import org.bukkit.Bukkit;
@@ -116,6 +118,17 @@ public class FlagManager {
         }
         internalParameters = new StringBuilder(internalParameters.toString().trim());
         friendlyParameters = new StringBuilder(friendlyParameters.toString().trim());
+
+        // There's no sender when loading flags that are already set
+        if (isActive && sender != null && def.getParameterType() == FlagParameterType.TEXT) {
+            Set<String> denied = new LinkedHashSet<>();
+            String escaped = PlaceholderUtil.escapeDenied(internalParameters.toString(), sender, denied);
+            if (!denied.isEmpty()) {
+                internalParameters = new StringBuilder(escaped);
+                friendlyParameters = new StringBuilder(escaped);
+                MessagingUtil.sendMessage(sender, TextMode.Warn, Messages.NoPlaceholderPermission, String.join(", ", denied));
+            }
+        }
 
         SetFlagResult result;
         if (isActive) {

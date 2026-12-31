@@ -7,6 +7,7 @@ import me.ryanhamshire.GPFlags.TextMode;
 import me.ryanhamshire.GPFlags.flags.FlagDef_ChangeBiome;
 import me.ryanhamshire.GPFlags.flags.FlagDefinition;
 import me.ryanhamshire.GPFlags.util.MessagingUtil;
+import me.ryanhamshire.GPFlags.util.PlaceholderUtil;
 import me.ryanhamshire.GPFlags.util.Util;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
@@ -32,7 +33,7 @@ public class CommandSetClaimFlagPlayer implements TabExecutor {
         if (args.length < 2) return false;
         Player player = Bukkit.getPlayer(args[0]);
         if (player == null) {
-            MessagingUtil.sendMessage(commandSender, "<red>"+args[0]+" <grey>is not online");
+            MessagingUtil.sendMessage(commandSender, "<red>" + PlaceholderUtil.escapeAll(args[0]) + " <grey>is not online");
             return false;
         }
         PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
@@ -46,7 +47,7 @@ public class CommandSetClaimFlagPlayer implements TabExecutor {
         GPFlags gpflags = GPFlags.getInstance();
         FlagDefinition def = gpflags.getFlagManager().getFlagDefinitionByName(flagName);
         if (def == null) {
-            MessagingUtil.sendMessage(commandSender, "<red>" + flagName + "<grey> is not a valid flag");
+            MessagingUtil.sendMessage(commandSender, "<red>" + PlaceholderUtil.escapeAll(flagName) + "<grey> is not a valid flag");
             return false;
         }
         if (!def.getFlagType().contains(FlagDefinition.FlagType.CLAIM)) {

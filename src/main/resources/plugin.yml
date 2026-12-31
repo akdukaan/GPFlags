@@ -101,6 +101,8 @@ commands:
     usage: /bulkunsetflag <player> <flag>
     permission: gpflags.command.bulkunsetflag
 permissions:
+  # PlaceholderAPI placeholders in text flags like EnterMessage each have their own permission, which ops have by default.
+  # For example, gpflags.placeholders.player_ip is for %player_ip%.
   gpflags.admin.*:
     description: Grants all administrative functionality. (depreciated)
     children:

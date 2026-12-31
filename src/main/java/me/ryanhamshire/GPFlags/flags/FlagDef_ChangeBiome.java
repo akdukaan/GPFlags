@@ -3,6 +3,7 @@ package me.ryanhamshire.GPFlags.flags;
 import me.ryanhamshire.GPFlags.*;
 import me.ryanhamshire.GPFlags.util.BiomeUpdates;
 import me.ryanhamshire.GPFlags.util.MessagingUtil;
+import me.ryanhamshire.GPFlags.util.PlaceholderUtil;
 import me.ryanhamshire.GPFlags.util.Util;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.events.ClaimDeletedEvent;
@@ -90,7 +91,7 @@ public class FlagDef_ChangeBiome extends FlagDefinition {
         NamespacedKey key = NamespacedKey.fromString(biome.toLowerCase(Locale.ROOT).replace(" ", "_"));
         Biome b = key == null ? null : Registry.BIOME.get(key);
         if (b == null) {
-            MessagingUtil.sendMessage(sender, "<red>Invalid biome: <aqua>" + biome);
+            MessagingUtil.sendMessage(sender, "<red>Invalid biome: <aqua>" + PlaceholderUtil.escapeAll(biome));
             return false;
         }
         World world = claim.getLesserBoundaryCorner().getWorld();
