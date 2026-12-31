@@ -3,7 +3,6 @@ package me.ryanhamshire.GPFlags.util;
 import me.ryanhamshire.GPFlags.GPFlags;
 import me.ryanhamshire.GPFlags.GPFlagsConfig;
 import me.ryanhamshire.GPFlags.Messages;
-import me.ryanhamshire.GPFlags.hooks.PlaceholderApiHook;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -46,9 +45,13 @@ public class MessagingUtil {
      * @param receiver  Player to send message to, or null if to console
      * @param color     Color of message
      * @param messageID Message to send
-     * @param args      Message parameters
+     * @param args      Message parameters. Placeholders in these don't get filled in, because players can type them.
      */
     public static void sendMessage(@Nullable CommandSender receiver, String color, Messages messageID, String... args) {
+        args = args.clone();
+        for (int i = 0; i < args.length; i++) {
+            args[i] = PlaceholderUtil.escapeAll(args[i]);
+        }
         String message = GPFlags.getInstance().getFlagsDataStore().getMessage(messageID, args);
         if (message.isEmpty()) return;
         sendMessage(receiver, color + message);
@@ -61,9 +64,7 @@ public class MessagingUtil {
             return;
         }
         Player player = (Player) receiver;
-        try {
-            message = PlaceholderApiHook.addPlaceholders(player, message);
-        } catch (Throwable ignored) {}
+        message = PlaceholderUtil.fill(player, message);
         message = message.replace(COLOR_CHAR, '&');
         if (message.isEmpty()) return;
 
@@ -79,14 +80,13 @@ public class MessagingUtil {
     }
 
     private static void logToConsole(String message) {
+        message = PlaceholderUtil.unescape(message);
         String stripped = HAS_ADVENTURE ? Adventure.stripTags(message) : ChatColor.stripColor(toLegacy(message));
         GPFlags.getInstance().getLogger().info(stripped);
     }
 
     public static void sendActionbar(Player player, String message) {
-        try {
-            message = PlaceholderApiHook.addPlaceholders(player, message);
-        } catch (Throwable ignored) {}
+        message = PlaceholderUtil.fill(player, message);
         message = message.replace(COLOR_CHAR, '&');
         if (message.isEmpty()) return;
 

@@ -56,7 +56,10 @@ public class FlagDef_NotifyExit extends PlayerMovementFlagDefinition {
         if (param == null || param.isEmpty()) {
             param = "claim " + claim.getID();
         }
-        MessagingUtil.sendMessage(owner, TextMode.Info, Messages.NotifyExit, player.getName(), param);
+        // Not passed as message parameters because placeholders in the claim name should get filled in
+        String message = plugin.getFlagsDataStore().getMessage(Messages.NotifyExit, player.getName(), param);
+        if (message.isEmpty()) return;
+        MessagingUtil.sendMessage(owner, TextMode.Info + message);
 
     }
 
